@@ -131,7 +131,7 @@ They're consolidated in one place and all installed with `uv sync --locked`:
 | mypy | 2.3.1 | dev | Types (strict mode) |
 | diff-cover | 10.5.1 | dev | Coverage of changed lines against the base branch |
 | import-linter | 2.15 | dev | Architecture contracts (who can import whom) |
-| pip-audit | 2.10.1 | dev | Known vulnerabilities in dependencies (`--ignore-vuln PYSEC-2026-3740` for nltk, see CONSTRAINTS.md) |
+| pip-audit | 2.10.1 | dev | Known vulnerabilities in dependencies (exceptions with no fixed version: see CONSTRAINTS.md) |
 | evidently | 0.7.23 | runtime | Classifier drift report (`scripts/monitor_category_drift.py`, T55, ADR 0046) |
 | pandas | 3.0.6 | runtime | The windows Evidently compares (already a transitive dependency) |
 | pandas-stubs | 3.0.5 | dev | Type stubs for pandas (mypy strict) |
@@ -588,21 +588,25 @@ make demo PFP_ENV=prod   # loads make demo's fictional data
 ```
 
 The owner's own real stack (`pfp-poc`) never runs `cloudflared`: it stays on `127.0.0.1` only.
-Rest of this section (Dex, self-service, reset, the portal) applies the same way to `prod`.
+`make up` enforces it: with `PFP_ENV=poc` and `PFP_TUNNEL_TOKEN` set (in `.env` or the shell) it
+stops before starting anything (`tunnel-guard`, no override); delete the token from `.env`, it
+belongs only in `.env.prod`. Rest of this section (Dex, self-service, reset, the portal) applies the
+same way to `prod`.
 
 **A public URL (T42, ADR 0037):** optional. Needs a domain in your Cloudflare account and a
-tunnel (Zero Trust > Networks > Tunnels > Create a tunnel > Cloudflared > Docker):
+tunnel (Zero Trust > Networks > Tunnels > Create a tunnel > Cloudflared > Docker). Since ADR 0042
+these steps go in `prod`'s `.env.prod`, never in the real stack's `.env`:
 
-1. Copy only the token (`eyJ...`) of the Docker command into `.env` as
+1. Copy only the token (`eyJ...`) of the Docker command into `.env.prod` as
    `PFP_TUNNEL_TOKEN='eyJ...'`. Never commit it.
 2. In the tunnel's *Public Hostname* tab add three routes, type **HTTP**, to the container
    names (the connector runs on the stack's own network):
    `www.<domain>` -> `superset:8088`, `login.<domain>` -> `dex:5556`,
    `register.<domain>` -> `dex-register:5559`.
-3. In `.env` set `PFP_BI_PUBLIC_URL=https://www.<domain>` (no trailing slash) and
+3. In `.env.prod` set `PFP_BI_PUBLIC_URL=https://www.<domain>` (no trailing slash) and
    `DEX_ISSUER=https://login.<domain>/dex`.
-4. `make up`. The `cloudflared` service starts when the token is set; `make status` shows
-   the public URL. Sign-up is then at `https://register.<domain>`, gated by the invite code.
+4. `make up PFP_ENV=prod`. The `cloudflared` service starts when the token is set;
+   `make status` shows the public URL. Sign-up is then at `https://register.<domain>`, gated by the invite code.
 
 Everything keeps its `127.0.0.1` port too. Cost: only the domain (about USD 10-11 a year);
 Tunnel and Zero Trust Free (up to 50 users) are free and not metered, so keep the plan and
@@ -724,9 +728,11 @@ make import-category-labels WORKBOOK=~/finance-data/manual/categorias-transaccio
 make build   # rpt_movements picks up the labels
 ```
 
-Re-running the export after new statements arrive lists every description again (already-labeled
-ones keep their category as the prefilled value); re-importing replaces your whole label set, same
-as the manual Excel's investment months. Nothing here ever leaves your machine: the file is written
+Re-running the export after new statements arrive lists every description again: the ones with
+no label yet first and highlighted, every other one with your own category prefilled (read from
+bronze, so the export needs `LAKEHOUSE_URI` like the import; `make` loads it from `.env`).
+Re-importing replaces your whole label set, same as the manual Excel's investment months, but a
+label you left as it was keeps the trust it had, so an unedited round trip changes nothing. Nothing here ever leaves your machine: the file is written
 and read locally, never seen by Claude (ADR 0004 applies to it exactly as it does to a real PDF).
 
 Once you have enough labels (T52, ADR 0044), train a classifier and compare it to the rules above:
