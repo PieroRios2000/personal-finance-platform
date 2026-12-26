@@ -77,4 +77,5 @@ MLOps check for that: compare the recent data against the older data and flag wh
   version.** The advisory is a path-sandbox bypass in nltk's parser/tagger model save and load
   APIs, which nothing here calls. `pip-audit` runs with `--ignore-vuln PYSEC-2026-3740` in
   the Makefile and CI, recorded in CONSTRAINTS.md with a review date; the flag goes away when
-  nltk ships a fix. It needs Piero's approval in this PR.
+  nltk ships a fix. It needs Piero's approval in this PR. *(2026-12-26: nltk 3.10.4 fixes it; the
+  flag and its CONSTRAINTS.md row are gone.)*

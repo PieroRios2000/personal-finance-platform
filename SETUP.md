@@ -131,7 +131,7 @@ They're consolidated in one place and all installed with `uv sync --locked`:
 | mypy | 2.3.1 | dev | Types (strict mode) |
 | diff-cover | 10.5.1 | dev | Coverage of changed lines against the base branch |
 | import-linter | 2.15 | dev | Architecture contracts (who can import whom) |
-| pip-audit | 2.10.1 | dev | Known vulnerabilities in dependencies (`--ignore-vuln PYSEC-2026-3740` for nltk, see CONSTRAINTS.md) |
+| pip-audit | 2.10.1 | dev | Known vulnerabilities in dependencies |
 | evidently | 0.7.23 | runtime | Classifier drift report (`scripts/monitor_category_drift.py`, T55, ADR 0046) |
 | pandas | 3.0.6 | runtime | The windows Evidently compares (already a transitive dependency) |
 | pandas-stubs | 3.0.5 | dev | Type stubs for pandas (mypy strict) |
