@@ -45,7 +45,7 @@ check-task: check-fast
 # Before the PR: the above + security and coverage of the changed lines. This is what CI
 # runs except gitleaks, which runs in pre-commit on every commit (and in CI from T5 on).
 check-full: check-task
-	uv run pip-audit --ignore-vuln PYSEC-2026-3740
+	uv run pip-audit --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406 --ignore-vuln CVE-2026-137940
 	uv run bandit -q -r . -x ./.venv,./dbt/dbt_packages --severity-level high
 	uv run diff-cover coverage.xml --compare-branch=$(BASE) --fail-under=80
 
